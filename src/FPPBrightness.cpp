@@ -464,10 +464,13 @@ public:
         return result;
     }
 
-    // Called with stateLock held.
+    // Called with stateLock held. fppd swaps in a new output range snapshot
+    // when it reloads its outputs without a restart, so a different pointer
+    // means the ranges have to be worked out again.
     void calcRanges()
     {
-        if (!rangesValid)
+        auto outputRanges = GetOutputRangesSnapshot();
+        if (!rangesValid || outputRanges != rangesSource)
         {
             std::vector<std::pair<uint32_t, uint32_t>> excludes;
 
@@ -504,15 +507,14 @@ public:
                 }
             }
             ranges.clear();
-            auto outputRanges = GetOutputRanges();
             if (excludes.empty())
             {
-                ranges = outputRanges;
+                ranges = *outputRanges;
             }
             else
             {
                 std::vector<std::pair<uint32_t, uint32_t>> srcRanges;
-                for (auto &rng : outputRanges)
+                for (auto &rng : *outputRanges)
                 {
                     uint32_t end = rng.first + rng.second - 1;
                     srcRanges.emplace_back(rng.first, end);
@@ -523,6 +525,7 @@ public:
                     ranges.emplace_back(a.first, a.second - a.first + 1);
                 }
             }
+            rangesSource = outputRanges;
             rangesValid = true;
         }
     }
@@ -640,6 +643,7 @@ public:
     std::recursive_mutex stateLock;
     std::vector<std::pair<std::uint32_t, std::uint32_t>> ranges;
     bool rangesValid = false;
+    std::shared_ptr<const std::vector<std::pair<uint32_t, uint32_t>>> rangesSource;
     std::string excludeRangesSetting;
 };
 
