@@ -467,7 +467,7 @@ public:
     // Called with stateLock held.
     void calcRanges()
     {
-        if (ranges.empty())
+        if (!rangesValid)
         {
             std::vector<std::pair<uint32_t, uint32_t>> excludes;
 
@@ -487,7 +487,7 @@ public:
                         {
                             uint32_t start = st - 1;
                             int end = std::atoi(ep.c_str()) - 1;
-                            if (end > 0 && end > start)
+                            if (end >= 0 && end >= (int)start)
                             {
                                 excludes.emplace_back(start, end);
                             }
@@ -502,21 +502,28 @@ public:
                         }
                     }
                 }
+            }
+            ranges.clear();
+            auto outputRanges = GetOutputRanges();
+            if (excludes.empty())
+            {
+                ranges = outputRanges;
+            }
+            else
+            {
                 std::vector<std::pair<uint32_t, uint32_t>> srcRanges;
-                for (auto &rng : GetOutputRanges())
+                for (auto &rng : outputRanges)
                 {
                     uint32_t end = rng.first + rng.second - 1;
                     srcRanges.emplace_back(rng.first, end);
                 }
+                // Excluding every output channel leaves nothing to adjust.
                 for (auto &a : subtractRanges(srcRanges, excludes))
                 {
                     ranges.emplace_back(a.first, a.second - a.first + 1);
                 }
             }
-            if (ranges.empty())
-            {
-                ranges = GetOutputRanges();
-            }
+            rangesValid = true;
         }
     }
 
@@ -593,7 +600,7 @@ public:
             LogInfo(VB_PLUGIN, "Brightness: exclude ranges changed, recalculating\n");
             std::lock_guard<std::recursive_mutex> l(stateLock);
             excludeRangesSetting = value;
-            ranges.clear();
+            rangesValid = false;
         }
     }
 
@@ -632,6 +639,7 @@ public:
     // brightness, fade and map members above.
     std::recursive_mutex stateLock;
     std::vector<std::pair<std::uint32_t, std::uint32_t>> ranges;
+    bool rangesValid = false;
     std::string excludeRangesSetting;
 };
 
