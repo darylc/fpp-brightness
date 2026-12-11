@@ -3,10 +3,10 @@
     "name": "Brightness Control Plugin for FPP",
     "author": "Daniel Kulp (dkulp)",
     "description": "This plugin allows dynamic/real time control of the brightness of the display.",
-    "homeURL": "https://github.com/FalconChristmas/fpp-brightness",
-    "srcURL": "https://github.com/FalconChristmas/fpp-brightness.git",
-    "bugURL": "https://github.com/FalconChristmas/fpp-brightness/issues",
-    "iconURL": "https://raw.githubusercontent.com/FalconChristmas/fpp-brightness/master/icon.png",
+    "homeURL": "https://github.com/darylc/fpp-brightness",
+    "srcURL": "https://github.com/darylc/fpp-brightness.git",
+    "bugURL": "https://github.com/darylc/fpp-brightness/issues",
+    "iconURL": "https://raw.githubusercontent.com/darylc/fpp-brightness/master/icon.png",
     "allowUpdates": 1,
     "versions": [
         {
